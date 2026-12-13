@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <title>Cart | Lootify</title>
+</head>
+
+<body>
+
+  <nav class="site-navbar">
+    <div class="container nav-shell">
+      <a class="navbar-brand" href="index.html"><span class="brand-mark">L</span>LOOT<span
+          class="brand-accent">IFY</span></a>
+      <div class="nav-links">
+        <a class="nav-link " href="index.html">Home</a>
+        <a class="nav-link " href="products.html">Marketplace</a>
+        <a class="nav-link " href="index.html#reviews">Reviews</a>
+        <a class="nav-link active" href="cart.html">Cart</a>
+        <a class="btn btn-darkline btn-sm ms-md-2" href="login.html">Login</a>
+        <a class="btn btn-accent btn-sm ms-1" href="signup.html">Sign Up</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <div class="container">
+      <div class="section-label mb-2">YOUR ORDER</div>
+      <h1>Shopping Cart</h1>
+      <p class="section-copy">Review quantities and pricing before checkout.</p>
+    </div>
+  </header>
+  <main class="section-block">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="checkout-card p-0 overflow-hidden">
+            <div class="table-responsive">
+              <table class="table cart-table mb-0">
+                <thead>
+                  <tr>
+                    <th class="ps-4">Product</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="cart-items"></tbody>
+              </table>
+            </div>
+            <div class="d-flex justify-content-between flex-wrap gap-3 p-4 border-top"
+              style="border-color:var(--line)!important"><a class="btn btn-darkline" href="products.html">Continue
+                Shopping</a></div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="summary-card">
+            <h2 class="summary-title h5">Order Summary</h2>
+            <div class="summary-row"><span>Subtotal</span><strong id="cart-subtotal">PKR 0</strong></div>
+            <div class="summary-row"><span>Service fee</span><strong id="cart-fee">PKR 0</strong></div>
+            <div class="summary-row summary-total"><span>Total</span><strong id="cart-total">PKR 0</strong></div><a
+              href="checkout.html" class="btn btn-accent w-100 mt-3" id="checkout-link" hidden>Proceed to Checkout</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="store.js?v=3"></script>
+  <script>
+    const cartBody = document.querySelector('#cart-items');
+
+    async function saveCartItem(item, quantity) {
+      const controls = cartBody.querySelectorAll('input, button');
+      controls.forEach(control => { control.disabled = true; });
+      try {
+        const items = await storeRequest(`/cart/${item.productId}`, quantity === null
+          ? { method: 'DELETE' }
+          : { method: 'PUT', body: JSON.stringify({ quantity }) });
+        renderCart(items);
+      } catch (error) {
+        showStoreMessage(error.status ? error.message : 'Could not update your cart.', true);
+        controls.forEach(control => { control.disabled = false; });
+        if (quantity !== null) {
+          cartBody.querySelector(`#quantity-${item.productId}`).value = item.quantity;
+        }
+      }
+    }
+
+    function renderCart(items) {
+      cartBody.replaceChildren();
+      if (items.length === 0) {
+        const cell = cartBody.insertRow().insertCell();
+        cell.colSpan = 5;
+        cell.className = 'p-4 text-center';
+        cell.textContent = 'Your cart is empty. Browse the marketplace to add products.';
+      }
+      for (const item of items) {
+        const row = cartBody.insertRow();
+        const product = row.insertCell();
+        product.className = 'ps-4';
+        const name = document.createElement('strong');
+        name.textContent = item.name;
+        const game = document.createElement('div');
+        game.className = 'section-copy small';
+        game.textContent = item.game;
+        product.append(name, game);
+        row.insertCell().textContent = formatPrice(item.price);
+
+        const quantity = document.createElement('input');
+        quantity.id = `quantity-${item.productId}`;
+        quantity.className = 'form-control form-control-sm';
+        quantity.style.width = '6rem';
+        quantity.type = 'number';
+        quantity.min = '1';
+        quantity.max = '2147483647';
+        quantity.required = true;
+        quantity.value = item.quantity;
+        quantity.setAttribute('aria-label', `Quantity for ${item.name}`);
+        quantity.addEventListener('change', () => {
+          if (quantity.reportValidity()) saveCartItem(item, quantity.valueAsNumber);
+        });
+        row.insertCell().append(quantity);
+        row.insertCell().textContent = formatPrice(item.total);
+
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'btn btn-darkline btn-sm';
+        remove.textContent = 'Remove';
+        remove.setAttribute('aria-label', `Remove ${item.name}`);
+        remove.addEventListener('click', () => saveCartItem(item, null));
+        row.insertCell().append(remove);
+      }
+      const subtotal = items.reduce((sum, item) => sum + item.total, 0);
+      const fee = items.length ? 100 : 0;
+      document.querySelector('#cart-subtotal').textContent = formatPrice(subtotal);
+      document.querySelector('#cart-fee').textContent = formatPrice(fee);
+      document.querySelector('#cart-total').textContent = formatPrice(subtotal + fee);
+      document.querySelector('#checkout-link').hidden = items.length === 0;
+    }
+
+    storeRequest('/cart').then(renderCart)
+      .catch(() => showStoreMessage('Could not load your cart.', true));
+  </script>
+</body>
+
+</html>
