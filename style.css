@@ -644,3 +644,19 @@ a {
         padding: 1.35rem
     }
 }
+
+.store-notice {
+    color: var(--cyan);
+}
+
+.store-notice-error {
+    color: var(--danger);
+}
+
+.cart-quantity {
+    width: 6rem;
+}
+
+.checkout-divider {
+    border-color: var(--line);
+}

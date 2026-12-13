@@ -6,7 +6,7 @@ These are manual API and browser checks for the ASP.NET Core storefront API. Use
 
 1. Install the .NET 8 SDK.
 2. Set `ConnectionStrings__Store` as shown in [README.md](README.md). From `backend/dotnet/`, run `dotnet build` and `dotnet run --urls http://localhost:3000`.
-3. From the repository root, run `python -m http.server 5500` and open `http://localhost:5500`.
+3. From the repository root, run `npm ci` and `npm run dev`, then open `http://localhost:5500`.
 4. Use `http://localhost:3000` as the API base URL in a REST client. Send JSON request bodies with `Content-Type: application/json`. Keep cookies enabled so successive requests use the same cart.
 
 ## API checks
@@ -59,7 +59,7 @@ Example order body:
 | UI-02 | Open `products.html` with the API running. | Live products and categories load; search and category filters work. |
 | UI-03 | Add an item from a product card or detail page. | Success notice appears and cart data updates. |
 | UI-04 | Open `cart.html` and then `checkout.html`. | Item quantity, line totals, subtotal, fee, and total display. |
-| UI-05 | Submit checkout with valid customer details. | Success notice includes the order ID and cart becomes empty. |
+| UI-05 | Submit checkout with valid customer details. | Success notice includes the customer-facing order number and the cart becomes empty. |
 | UI-06 | Stop the API and reload the marketplace. | Page remains available and shows an API unavailable notice. |
 | UI-07 | Submit Sign Up with mismatched passwords, then correct them. | The page reports the mismatch. After successful signup, the homepage shows your username and Sign Out. |
 | UI-08 | Reload, sign out, and log back in. | The username persists through reload. The guest links return after sign-out. Correct credentials sign you back in. |

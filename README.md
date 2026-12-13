@@ -2,7 +2,7 @@
 
 # Lootify Store
 
-Lootify is a static game-credit storefront with an ASP.NET Core API. PostgreSQL stores accounts, products, categories, carts, and orders across API restarts.
+Lootify is a React game-credit storefront with an ASP.NET Core API. PostgreSQL stores accounts, products, categories, carts, and orders across API restarts.
 
 ## Run locally
 
@@ -18,19 +18,26 @@ dotnet run --urls http://localhost:3000
 
 On startup, the API creates or upgrades the tables and inserts any missing starter products and categories. In pgAdmin 4, refresh **project_db → Schemas → public → Tables** to see `users`, `products`, `categories`, `carts`, `cart_items`, and `orders`. Users have hashed passwords. Orders keep snapshots of customer details, purchased items, and prices.
 
-In a second terminal from the repository root, serve the storefront:
+Install Node.js 20.19 or later in the Node.js 20 series, or Node.js 22.12 or later. In a second terminal from the repository root, start the Vite development server:
 
 ```powershell
-python -m http.server 5500
+npm ci
+npm run dev
 ```
 
 Open `http://localhost:5500`. Browser requests go to `http://localhost:3000`.
+
+Run `npm run build` to produce the storefront in `dist/`. Run `npm run preview` to serve that build at `http://localhost:5500` after stopping the development server.
 
 Use **Sign Up** to create an account and sign in automatically. The navbar shows your username and a **Sign Out** button. After signing out, use **Login** with your username and password.
 
 Signed-in customers have their own cart and order history. Guests can shop and check out with a separate cart and order history tied to that browser. Use **Orders** in the navbar to see orders for the current account or guest browser. Orders placed before ownership was added remain available in pgAdmin. Any items from the old shared cart are preserved in `cart_items` under cart ID `0`.
 
 Checkout and Order History show a number that starts at 1 for each account or guest browser. The API also returns the database order ID for direct lookups.
+
+## Frontend structure
+
+The existing `.html` URLs share the React entry point in `src/main.jsx`. Reusable components in `src/components.jsx` render navigation, product cards, form fields, notices, and cart summaries. Page components manage catalogue filters, quantities, form values, and request status with React state. `store.js` wraps the API requests, and account and shopping requests use the API's session cookies.
 
 ## Request pipeline
 
