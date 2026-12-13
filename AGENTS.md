@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-The repository contains a static storefront at its root: page files (`index.html`, `products.html`, `product.html`, `cart.html`, and `checkout.html`), shared styling in `style.css`, browser-side API helpers in `store.js`, and product artwork in image files. The ASP.NET Core API used by the storefront lives in `backend/dotnet/Program.cs`, including middleware, endpoints, and the in-memory store. The earlier NestJS implementation remains in `backend/src`, and `backend/server.js` is a legacy Express implementation. Manual checks are documented in `TEST_CASES.md`.
+The storefront keeps its HTML entry pages and product artwork at the root. React pages, reusable components, and hooks live in `src/`, with shared styling in `style.css` and browser-side API helpers in `store.js`. The active ASP.NET Core API and PostgreSQL store live in `backend/dotnet/`. The earlier NestJS implementation remains in `backend/src`, and `backend/server.js` is a legacy Express implementation. Manual checks are documented in `TEST_CASES.md`.
 
 ## Build, Test, and Development Commands
 
@@ -13,7 +13,7 @@ Run the storefront API from `backend/dotnet/`:
 
 The NestJS project has separate npm scripts in `backend/package.json`; it is not the backend currently documented for the storefront.
 
-Serve the frontend from the repository root with `python -m http.server 5500`, then open `http://localhost:5500`. There is no automated test script; use `TEST_CASES.md` for the documented API and browser checks, and keep those checks aligned with the current API.
+From the repository root, install frontend dependencies with `npm ci` and serve the storefront at `http://localhost:5500` with `npm run dev`. Run `npm run build` to compile the storefront. Use `TEST_CASES.md` for the documented API and browser checks.
 
 ## Coding Style & Naming Conventions
 
@@ -21,7 +21,7 @@ Follow the existing TypeScript style: two-space indentation, single-quoted strin
 
 ## Testing Guidelines
 
-Build the .NET backend after C# changes with `dotnet build`. For behavior changes, start the API and frontend and exercise the affected route and page using `TEST_CASES.md` as a starting point. Verify error cases as well as successful requests; the API currently keeps its data in memory, so restart it when a clean state is needed.
+Build the .NET backend after C# changes with `dotnet build`. For behavior changes, start the API and frontend and exercise the affected route and page using `TEST_CASES.md` as a starting point. Verify error cases as well as successful requests. Use a separate test database when a clean state is needed.
 
 ## Commit & Pull Request Guidelines
 
